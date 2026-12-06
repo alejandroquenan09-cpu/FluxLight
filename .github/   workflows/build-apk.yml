@@ -1,0 +1,38 @@
+
+name: Compilar FluxLight APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Dar permisos a Gradle
+        working-directory: FluxLight_v1
+        run: chmod +x gradlew
+
+      - name: Compilar APK
+        working-directory: FluxLight_v1
+        run: ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluxLight-APK
+          path: FluxLight_v1/app/build/outputs/apk/debug/*.apk
